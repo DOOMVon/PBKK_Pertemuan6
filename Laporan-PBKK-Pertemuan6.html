@@ -1,0 +1,268 @@
+<div style="font-family:Georgia,serif;font-size:16px;line-height:1.75;color:#1a1a1a;">
+<h1 style="font-family:Arial,Helvetica,sans-serif;font-size:29px;font-weight:700;color:#0f2f5a;margin:0 0 20px;line-height:1.3;">Pertemuan 6: Menghubungkan Aplikasi WPF ke SQL Server dengan ADO.NET dan Repository Pattern</h1>
+<table style="border-collapse:collapse;width:100%;margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+<thead>
+<tr>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Keterangan</th>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Isi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Nama</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Malvin Jonathan</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">NRP</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">5025241238</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Mata Kuliah</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Pemrograman Berbasis Kerangka Kerja</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Topik</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">SQL Server dan .NET Desktop Application</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Teknologi</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">C#, .NET 10, WPF, ADO.NET, Microsoft.Data.SqlClient, SQL Server Express</td>
+</tr>
+</tbody>
+</table>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Tujuan Praktikum</h2>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Mengubah aplikasi Student Registration agar menyimpan data secara permanen pada SQL Server, bukan lagi pada koleksi di memori. Akses basis data dilakukan menggunakan ADO.NET dengan kueri berparameter dan dibungkus dalam Repository Pattern sehingga perintah SQL tidak tersebar di lapisan antarmuka.</p>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Dasar Teori</h2>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">ADO.NET</h3>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">ADO.NET menyediakan akses basis data tingkat rendah melalui tiga objek utama. <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SqlConnection</code> mengelola sambungan, <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SqlCommand</code> membawa perintah SQL beserta parameternya, dan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SqlDataReader</code> membaca hasil kueri secara maju satu arah. Ketiganya mengimplementasikan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">IDisposable</code>, sehingga penulisan dengan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">using</code> memastikan sambungan dikembalikan ke connection pool meskipun terjadi kesalahan.</p>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Kueri Berparameter</h3>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Penggabungan nilai masukan langsung ke dalam untaian SQL membuka celah SQL injection. Kueri berparameter mengirim perintah dan nilai sebagai dua bagian terpisah, sehingga nilai masukan tidak pernah ditafsirkan sebagai perintah.</p>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>perintah.Parameters.AddWithValue(&quot;@NIM&quot;, mahasiswa.Nim);
+</code></pre>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Repository Pattern</h3>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Repository menempatkan seluruh akses basis data untuk satu entitas pada satu kelas. Lapisan antarmuka memanggil metode seperti <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">GetAll</code> atau <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Add</code> tanpa mengetahui bentuk perintah SQL di baliknya. Keuntungannya terlihat ketika skema berubah, karena perubahan cukup dilakukan di satu berkas.</p>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Langkah Pengerjaan</h2>
+<ol style="margin:0 0 16px;padding-left:26px;">
+<li style="margin:0 0 7px;color:#1a1a1a;">Memasang SQL Server Express beserta SQL Server Management Studio.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Menjalankan berkas <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">script.sql</code> untuk membuat basis data <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">StudentRegistrationDB</code> beserta tabel <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Programs</code> dan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Students</code>.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Menambahkan paket <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Microsoft.Data.SqlClient</code> melalui perintah <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">dotnet add package Microsoft.Data.SqlClient</code>.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Menuliskan untaian sambungan pada kelas <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Data/Database.cs</code>.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Membuat kelas model <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Program</code> dan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Student</code> yang mencerminkan kolom tabel.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Menyusun <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">StudentRepository</code> berisi metode <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">GetPrograms</code>, <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">GetAll</code>, <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">NimSudahAda</code>, <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Add</code>, dan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Delete</code>.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Mengubah <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">MainWindow</code> agar memuat program studi dan data mahasiswa pada event <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Loaded</code>.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Menguji operasi simpan, muat ulang, dan hapus.</li>
+</ol>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Struktur Proyek</h2>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>StudentRegistration/
+├── Data/
+│   └── Database.cs
+├── Models/
+│   ├── Program.cs
+│   └── Student.cs
+├── Repositories/
+│   └── StudentRepository.cs
+├── App.xaml
+├── App.xaml.cs
+├── MainWindow.xaml
+├── MainWindow.xaml.cs
+├── script.sql
+└── StudentRegistration.csproj
+</code></pre>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Rancangan Basis Data</h2>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Tabel <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Programs</code> menyimpan daftar program studi dan tabel <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Students</code> menyimpan data mahasiswa. Keduanya dihubungkan melalui kunci asing <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">FK_Students_Programs</code> sehingga program studi tidak lagi ditulis sebagai teks bebas pada baris mahasiswa.</p>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>CREATE TABLE dbo.Programs
+(
+    ProgramId   INT IDENTITY(1,1) NOT NULL,
+    ProgramCode VARCHAR(10)       NOT NULL,
+    ProgramName NVARCHAR(100)     NOT NULL,
+    IsActive    BIT               NOT NULL CONSTRAINT DF_Programs_IsActive DEFAULT (1),
+    CONSTRAINT PK_Programs PRIMARY KEY (ProgramId),
+    CONSTRAINT UQ_Programs_Code UNIQUE (ProgramCode)
+);
+
+CREATE TABLE dbo.Students
+(
+    StudentId INT IDENTITY(1,1) NOT NULL,
+    NIM       VARCHAR(12)       NOT NULL,
+    Name      NVARCHAR(100)     NOT NULL,
+    ProgramId INT               NOT NULL,
+    Gender    NVARCHAR(10)      NOT NULL,
+    CreatedAt DATETIME2         NOT NULL CONSTRAINT DF_Students_CreatedAt DEFAULT (SYSDATETIME()),
+    UpdatedAt DATETIME2         NULL,
+    CONSTRAINT PK_Students PRIMARY KEY (StudentId),
+    CONSTRAINT UQ_Students_NIM UNIQUE (NIM),
+    CONSTRAINT CK_Students_Gender CHECK (Gender IN (N'Laki-laki', N'Perempuan')),
+    CONSTRAINT FK_Students_Programs FOREIGN KEY (ProgramId)
+        REFERENCES dbo.Programs (ProgramId)
+);
+</code></pre>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Terdapat tiga lapis perlindungan data pada skema di atas.</p>
+<table style="border-collapse:collapse;width:100%;margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+<thead>
+<tr>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Batasan</th>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Tujuan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;"><code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">UQ_Students_NIM</code></td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Mencegah satu NIM tersimpan dua kali meskipun pemeriksaan di aplikasi terlewat</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;"><code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">CK_Students_Gender</code></td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Membatasi nilai jenis kelamin hanya pada dua pilihan yang sah</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;"><code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">FK_Students_Programs</code></td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Memastikan setiap mahasiswa menunjuk program studi yang benar-benar ada</td>
+</tr>
+</tbody>
+</table>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Penjelasan Kode</h2>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Membaca Daftar Program Studi</h3>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>public List&lt;Program&gt; GetPrograms()
+{
+    var hasil = new List&lt;Program&gt;();
+
+    const string sql = @&quot;SELECT ProgramId, ProgramCode, ProgramName
+                         FROM dbo.Programs
+                         WHERE IsActive = 1
+                         ORDER BY ProgramName&quot;;
+
+    using var koneksi = new SqlConnection(Database.ConnectionString);
+    using var perintah = new SqlCommand(sql, koneksi);
+
+    koneksi.Open();
+    using var pembaca = perintah.ExecuteReader();
+
+    while (pembaca.Read())
+    {
+        hasil.Add(new Program
+        {
+            ProgramId = pembaca.GetInt32(0),
+            ProgramCode = pembaca.GetString(1),
+            ProgramName = pembaca.GetString(2)
+        });
+    }
+
+    return hasil;
+}
+</code></pre>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Menyimpan Data dan Mengambil Kunci Primer</h3>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Klausa <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">OUTPUT INSERTED.StudentId</code> mengembalikan nilai identitas yang baru dibuat dalam satu perjalanan ke server. Pendekatan ini lebih aman dibandingkan memanggil <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SCOPE_IDENTITY()</code> pada perintah terpisah.</p>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>public int Add(Student mahasiswa)
+{
+    const string sql = @&quot;INSERT INTO dbo.Students (NIM, Name, ProgramId, Gender)
+                         OUTPUT INSERTED.StudentId
+                         VALUES (@NIM, @Name, @ProgramId, @Gender)&quot;;
+
+    using var koneksi = new SqlConnection(Database.ConnectionString);
+    using var perintah = new SqlCommand(sql, koneksi);
+
+    perintah.Parameters.AddWithValue(&quot;@NIM&quot;, mahasiswa.Nim);
+    perintah.Parameters.AddWithValue(&quot;@Name&quot;, mahasiswa.Name);
+    perintah.Parameters.AddWithValue(&quot;@ProgramId&quot;, mahasiswa.ProgramId);
+    perintah.Parameters.AddWithValue(&quot;@Gender&quot;, mahasiswa.Gender);
+
+    koneksi.Open();
+
+    return (int)perintah.ExecuteScalar();
+}
+</code></pre>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Menggabungkan Dua Tabel</h3>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>const string sql = @&quot;SELECT s.StudentId, s.NIM, s.Name, s.ProgramId, p.ProgramName, s.Gender
+                     FROM dbo.Students AS s
+                     INNER JOIN dbo.Programs AS p ON p.ProgramId = s.ProgramId
+                     ORDER BY s.StudentId DESC&quot;;
+</code></pre>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Nama program studi diambil melalui <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">INNER JOIN</code> sehingga tabel mahasiswa cukup menyimpan kunci asing.</p>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Menghubungkan ComboBox ke Objek</h3>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>&lt;ComboBox x:Name=&quot;CmbProdi&quot; Style=&quot;{StaticResource SelectStyle}&quot;
+          DisplayMemberPath=&quot;ProgramName&quot; SelectedValuePath=&quot;ProgramId&quot;/&gt;
+</code></pre>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;"><code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">DisplayMemberPath</code> menentukan properti yang ditampilkan kepada pengguna, sedangkan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SelectedValuePath</code> menentukan properti yang dibaca program. Dengan demikian pengguna melihat nama program studi sementara aplikasi memperoleh nilai <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">ProgramId</code> yang siap dikirim sebagai parameter.</p>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:19px;font-weight:700;color:#14305c;margin:26px 0 10px;">Penanganan Kesalahan Basis Data</h3>
+<pre style="background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:13.5px;line-height:1.6;margin:0 0 18px;"><code>catch (SqlException ex)
+{
+    LaporGagal(&quot;Gagal menyimpan data&quot;, ex);
+}
+</code></pre>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Kesalahan sambungan ditampilkan pada panel status di bagian bawah jendela, sehingga aplikasi tidak tertutup paksa ketika layanan SQL Server sedang tidak berjalan.</p>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Skenario Pengujian</h2>
+<table style="border-collapse:collapse;width:100%;margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+<thead>
+<tr>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">No</th>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Skenario</th>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Hasil yang Diharapkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">1</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Membuka aplikasi</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">ComboBox terisi empat program studi dan daftar menampilkan data hasil seed</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">2</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menyimpan data baru</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Panel status menampilkan StudentId yang baru dibuat dan daftar diperbarui</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">3</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menyimpan NIM yang sudah ada</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Pesan NIM sudah terdaftar muncul tanpa mengirim perintah INSERT</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">4</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menutup lalu membuka kembali aplikasi</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Data tetap tersedia karena tersimpan pada basis data</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">5</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menghapus data terpilih</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Baris hilang dari tabel dan dari daftar</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">6</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menjalankan aplikasi ketika layanan SQL Server mati</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Panel status menampilkan pesan kesalahan dan aplikasi tetap berjalan</td>
+</tr>
+</tbody>
+</table>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Dokumentasi Hasil</h2>
+<ol style="margin:0 0 16px;padding-left:26px;">
+<li style="margin:0 0 7px;color:#1a1a1a;">Hasil eksekusi <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">script.sql</code> pada SQL Server Management Studio.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Tampilan aplikasi setelah memuat data dari basis data.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Proses penyimpanan data baru beserta pesan status.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Pesan penolakan ketika NIM ganda dimasukkan.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Isi tabel <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Students</code> pada SSMS setelah penyimpanan.</li>
+<li style="margin:0 0 7px;color:#1a1a1a;">Dialog konfirmasi dan hasil setelah penghapusan.</li>
+</ol>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Kendala dan Penyelesaian</h2>
+<table style="border-collapse:collapse;width:100%;margin:0 0 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;">
+<thead>
+<tr>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Kendala</th>
+<th style="background:#0f2f5a;color:#ffffff;border:1px solid #0f2f5a;padding:9px 11px;text-align:left;font-weight:700;">Penyelesaian</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Sambungan gagal dengan pesan sertifikat tidak dipercaya</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menambahkan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">TrustServerCertificate=True</code> pada untaian sambungan karena instansi lokal memakai sertifikat yang diterbitkan sendiri</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Nama instansi tidak ditemukan</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menyesuaikan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">Server=.\SQLEXPRESS</code> dengan nama instansi yang terpasang dan memastikan layanan SQL Server Browser berjalan</td>
+</tr>
+<tr>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Nilai <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">ProgramId</code> terbaca kosong</td>
+<td style="border:1px solid #cdd8e5;padding:9px 11px;color:#1a1a1a;vertical-align:top;">Menambahkan <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SelectedValuePath</code> pada ComboBox karena tanpa properti tersebut <code style="background:#eef2f7;color:#9a2f2f;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px;">SelectedValue</code> mengembalikan objek, bukan kunci primer</td>
+</tr>
+</tbody>
+</table>
+<h2 style="font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:700;color:#0f2f5a;margin:34px 0 12px;border-bottom:2px solid #d8e2ee;padding-bottom:6px;">Kesimpulan</h2>
+<p style="margin:0 0 14px;color:#1a1a1a;text-align:justify;">Pemindahan penyimpanan dari memori ke SQL Server mengubah sifat aplikasi dari alat bantu sementara menjadi sistem yang datanya bertahan antarsesi. Repository Pattern menjaga seluruh perintah SQL pada satu berkas sehingga lapisan antarmuka tetap bersih. Penerapan batasan unik, batasan periksa, dan kunci asing pada tingkat basis data memberi lapisan perlindungan terakhir yang tetap bekerja walaupun validasi pada aplikasi terlewat.</p>
+</div>

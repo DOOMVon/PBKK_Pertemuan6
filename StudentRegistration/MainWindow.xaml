@@ -1,0 +1,210 @@
+<Window x:Class="StudentRegistration.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Student Registration System - SQL Server" Height="680" Width="960"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded"
+        Background="#F1F5F9" FontFamily="Segoe UI" FontSize="13">
+
+    <Window.Resources>
+
+        <SolidColorBrush x:Key="Ink" Color="#0F172A"/>
+        <SolidColorBrush x:Key="Muted" Color="#475569"/>
+        <SolidColorBrush x:Key="Line" Color="#94A3B8"/>
+        <SolidColorBrush x:Key="Danger" Color="#B91C1C"/>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#0F172A" BlurRadius="22" ShadowDepth="3"
+                                      Direction="270" Opacity="0.12"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="Margin" Value="0,14,0,5"/>
+        </Style>
+
+        <Style x:Key="ErrorStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Danger}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="11,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Background" Value="White"/>
+            <Style.Triggers>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#2563EB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SelectStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="11,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BaseButton" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                CornerRadius="9" Padding="16,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="#2563EB"/>
+        </Style>
+
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="#E2E8F0"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="#DC2626"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,22">
+            <TextBlock Text="Student Registration System" FontSize="24" FontWeight="Bold"
+                       Foreground="{StaticResource Ink}"/>
+            <TextBlock Text="Data mahasiswa tersimpan permanen pada SQL Server StudentRegistrationDB."
+                       Foreground="{StaticResource Muted}" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Formulir Pendaftaran" FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource Ink}"/>
+
+                    <TextBlock Text="NIM" Style="{StaticResource LabelStyle}"/>
+                    <TextBox x:Name="TxtNim" Style="{StaticResource InputStyle}" MaxLength="12"/>
+                    <TextBlock x:Name="ErrNim" Style="{StaticResource ErrorStyle}"/>
+
+                    <TextBlock Text="Nama Lengkap" Style="{StaticResource LabelStyle}"/>
+                    <TextBox x:Name="TxtNama" Style="{StaticResource InputStyle}" MaxLength="100"/>
+                    <TextBlock x:Name="ErrNama" Style="{StaticResource ErrorStyle}"/>
+
+                    <TextBlock Text="Program Studi" Style="{StaticResource LabelStyle}"/>
+                    <ComboBox x:Name="CmbProdi" Style="{StaticResource SelectStyle}"
+                              DisplayMemberPath="ProgramName" SelectedValuePath="ProgramId"/>
+                    <TextBlock x:Name="ErrProdi" Style="{StaticResource ErrorStyle}"/>
+
+                    <TextBlock Text="Jenis Kelamin" Style="{StaticResource LabelStyle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="RbLaki" Content="Laki-laki" GroupName="Gender"
+                                     VerticalContentAlignment="Center" Margin="0,0,24,0"/>
+                        <RadioButton x:Name="RbPerempuan" Content="Perempuan" GroupName="Gender"
+                                     VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ErrGender" Style="{StaticResource ErrorStyle}"/>
+
+                    <Grid Margin="0,24,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="BtnSimpan" Content="Simpan ke Database"
+                                Style="{StaticResource PrimaryButton}" Click="BtnSimpan_Click"/>
+                        <Button Grid.Column="2" x:Name="BtnReset" Content="Reset"
+                                Style="{StaticResource SecondaryButton}" Click="BtnReset_Click"/>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Data Tersimpan" FontSize="16" FontWeight="Bold"
+                               Foreground="{StaticResource Ink}"/>
+                    <TextBlock x:Name="TxtJumlah" Text="Memuat data"
+                               Foreground="{StaticResource Muted}" Margin="0,5,0,14"/>
+                </StackPanel>
+
+                <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" x:Name="BtnMuat" Content="Muat Ulang"
+                            Style="{StaticResource SecondaryButton}" Click="BtnMuat_Click"/>
+                    <Button Grid.Column="2" x:Name="BtnHapus" Content="Hapus"
+                            Style="{StaticResource DangerButton}" IsEnabled="False"
+                            Click="BtnHapus_Click"/>
+                </Grid>
+
+                <ListBox x:Name="LstMahasiswa" BorderBrush="{StaticResource Line}"
+                         SelectionChanged="LstMahasiswa_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="4,7">
+                                <TextBlock Text="{Binding DisplayText}" FontWeight="SemiBold"
+                                           Foreground="#0F172A"/>
+                                <TextBlock Text="{Binding DisplayDetail}" Foreground="#475569"
+                                           FontSize="12"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Grid.ColumnSpan="3" Background="#E0ECFF" CornerRadius="9"
+                Padding="14,11" Margin="0,20,0,0">
+            <TextBlock x:Name="TxtStatus" Foreground="#1E3A8A" TextWrapping="Wrap"
+                       Text="Siap."/>
+        </Border>
+    </Grid>
+</Window>
